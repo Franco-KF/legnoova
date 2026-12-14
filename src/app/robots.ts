@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         // Private areas stay out of the crawl. Auth pages are intentionally
         // crawlable so Google can see their noindex tag and drop them cleanly
         // instead of leaving them stuck as "Discovered - currently not indexed".
-        disallow: ["/api/", "/app/"],
+        disallow: ["/api/", "/app/", "/admin/"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

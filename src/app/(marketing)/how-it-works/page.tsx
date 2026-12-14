@@ -3,7 +3,11 @@ import { SubpageHero } from "@/components/marketing/subpage-hero";
 import { HowItWorks } from "@/components/marketing/how-it-works";
 import { CTASection } from "@/components/marketing/cta-section";
 import { JsonLd } from "@/components/seo/json-ld";
-import { siteUrl } from "@/config/site";
+import { siteConfig, siteUrl } from "@/config/site";
+import {
+  createBreadcrumbSchema,
+  createWebPageSchema,
+} from "@/lib/seo-schema";
 import {
   ScanSearch,
   Boxes,
@@ -14,7 +18,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "How AI Forex Chart Analysis Works | Legnoova",
+  title: { absolute: "How AI Forex Chart Analysis Works | Legnoova AI" },
   description:
     "From screenshot to second opinion — how the Legnoova AI pipeline analyzes your forex chart across six transparent stages and explains its reasoning.",
   alternates: {
@@ -22,16 +26,19 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
+    siteName: siteConfig.name,
     title: "How It Works — Legnoova AI",
     description:
       "Upload your chart and get a second opinion you can verify — six clear stages, no black boxes, no invented numbers.",
     url: `${siteUrl}/how-it-works`,
+    images: [siteConfig.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "How It Works — Legnoova AI",
     description:
       "An honest, transparent AI pipeline — from chart screenshot to structured forex insight.",
+    images: [siteConfig.ogImage.url],
   },
 };
 
@@ -80,19 +87,23 @@ const pipeline = [
   },
 ];
 
+const howItWorksSchema = createWebPageSchema({
+  path: "/how-it-works",
+  name: "How It Works — Legnoova AI",
+  description:
+    "From chart screenshot to structured insight: vision extraction, structured data, seven independent strategy modules, consensus engine, risk validator and a final validated result.",
+});
+
+const breadcrumbSchema = createBreadcrumbSchema([
+  { name: "Home", path: "" },
+  { name: "How It Works", path: "/how-it-works" },
+]);
+
 export default function HowItWorksPage() {
   return (
     <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "WebPage",
-          name: "How It Works — Legnoova AI",
-          url: `${siteUrl}/how-it-works`,
-          description:
-            "From chart screenshot to structured insight: vision extraction, structured data, seven independent strategy modules, consensus engine, risk validator and a final validated result.",
-        }}
-      />
+      <JsonLd data={howItWorksSchema} />
+      <JsonLd data={breadcrumbSchema} />
       <SubpageHero
         eyebrow="How It Works"
         title={<>An Honest, Transparent Legnoova AI Pipeline</>}

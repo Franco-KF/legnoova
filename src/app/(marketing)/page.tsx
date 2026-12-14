@@ -15,30 +15,34 @@ import { TraderCommunity } from "@/components/marketing/trader-community";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig, siteUrl } from "@/config/site";
 import { faqs } from "@/config/faqs";
-import { PLANS, CONSENSUS_THRESHOLDS } from "@/config/plans";
+import { createWebPageSchema, softwareSchema } from "@/lib/seo-schema";
 
 export const metadata: Metadata = {
-  title: "AI Forex Chart Analysis, Signals & MT5 Automation",
-  description: "Analyze forex charts with an AI second opinion, review trade levels and connect MT5 demo automation with clear risk controls.",
+  title: { absolute: siteConfig.defaultTitle },
+  description: siteConfig.description,
   alternates: {
     canonical: siteUrl,
   },
   openGraph: {
     type: "website",
-    title: `${siteConfig.name} — AI Forex Signals`,
+    siteName: siteConfig.name,
+    title: siteConfig.defaultTitle,
     description: siteConfig.description,
     url: siteUrl,
+    images: [siteConfig.ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — AI Forex Signals`,
+    title: siteConfig.defaultTitle,
     description: siteConfig.description,
+    images: [siteConfig.ogImage.url],
   },
 };
 
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  "@id": `${siteUrl}#faq`,
   mainEntity: faqs.map((faq) => ({
     "@type": "Question",
     name: faq.question,
@@ -49,67 +53,17 @@ const faqSchema = {
   })),
 };
 
-const orgSchema = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: siteConfig.name,
-  url: siteUrl,
-  logo: `${siteUrl}/icon.svg`,
+const homePageSchema = createWebPageSchema({
+  path: "",
+  name: siteConfig.defaultTitle,
   description: siteConfig.description,
-  email: siteConfig.contactEmail,
-};
-
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: siteConfig.name,
-  url: siteUrl,
-  description: siteConfig.description,
-  inLanguage: siteConfig.inLanguage,
-  publisher: {
-    "@type": "Organization",
-    name: siteConfig.name,
-    logo: `${siteUrl}/icon.svg`,
-  },
-};
-
-const softwareSchema = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: siteConfig.name,
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  description: siteConfig.description,
-  url: siteUrl,
-  offers: {
-    "@type": "Offer",
-    price: String(PLANS[0]?.price ?? "29"),
-    priceCurrency: "USD",
-    offers: PLANS.map((plan) => ({
-      "@type": "Offer",
-      name: plan.name,
-      price: String(plan.price),
-      priceCurrency: "USD",
-      description: plan.tagline,
-    })),
-  },
-  featureList: [
-    "AI chart analysis",
-    "Trend detection",
-    "Market structure",
-    "Support and resistance",
-    "Smart Money Concepts",
-    "Entry, take profit and stop loss ideas",
-    `Confidence threshold: ${CONSENSUS_THRESHOLDS.buy}% agreement to form a signal`,
-  ],
-};
+});
 
 export default function Home() {
   return (
     <>
       <JsonLd data={faqSchema} />
-      <JsonLd data={orgSchema} />
-      <JsonLd data={websiteSchema} />
+      <JsonLd data={homePageSchema} />
       <JsonLd data={softwareSchema} />
       <Hero />
       <TraderCommunity />

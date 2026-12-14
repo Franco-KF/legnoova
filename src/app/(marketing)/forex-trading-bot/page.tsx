@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { SeoLandingPage } from "@/components/marketing/seo-landing-page";
-import { siteUrl } from "@/config/site";
+import { siteConfig, siteUrl } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Forex Trading Bot for MT5 Demo Accounts | Legnoova",
+  title: { absolute: "Forex Trading Bot for MT5 Demo Accounts | Legnoova AI" },
   description: "Use Legnoova as a controlled forex trading assistant for MT5. Review chart setups, apply risk limits and test automation on demo first.",
   alternates: { canonical: `${siteUrl}/forex-trading-bot` },
-  openGraph: { title: "Forex Trading Bot for MT5 | Legnoova AI", description: "A controlled, demo-first MT5 workflow for chart analysis and qualifying trade setups.", url: `${siteUrl}/forex-trading-bot`, type: "website" },
+  openGraph: { title: "Forex Trading Bot for MT5 | Legnoova AI", description: "A controlled, demo-first MT5 workflow for chart analysis and qualifying trade setups.", url: `${siteUrl}/forex-trading-bot`, type: "website", siteName: siteConfig.name, images: [siteConfig.ogImage] },
+  twitter: { card: "summary_large_image", title: "Forex Trading Bot for MT5 | Legnoova AI", description: "A controlled, demo-first MT5 workflow for chart analysis and qualifying trade setups.", images: [siteConfig.ogImage.url] },
 };
 
 export default function Page() {

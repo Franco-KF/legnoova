@@ -2,7 +2,11 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
-import { siteConfig, siteUrl } from "@/config/site";
+import { siteUrl } from "@/config/site";
+import {
+  createBreadcrumbSchema,
+  createWebPageSchema,
+} from "@/lib/seo-schema";
 
 type Props = {
   title: string;
@@ -18,25 +22,28 @@ export function SeoLandingPage({ title, description, eyebrow, intro, benefits, q
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    "@id": `${siteUrl}${path}#faq`,
     mainEntity: questions.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   };
-  const pageSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
+  const pageSchema = createWebPageSchema({
+    path,
     name: title,
     description,
-    url: `${siteUrl}${path}`,
-    isPartOf: { "@type": "WebSite", name: siteConfig.name, url: siteUrl },
-  };
+  });
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", path: "" },
+    { name: eyebrow, path },
+  ]);
 
   return (
     <>
       <JsonLd data={faqSchema} />
       <JsonLd data={pageSchema} />
+      <JsonLd data={breadcrumbSchema} />
       <section className="relative overflow-hidden border-b border-white/[0.06] py-20 sm:py-28">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(52,211,153,0.16),transparent_55%)]" />
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">

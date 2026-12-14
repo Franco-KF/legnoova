@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { SeoLandingPage } from "@/components/marketing/seo-landing-page";
-import { siteUrl } from "@/config/site";
+import { siteConfig, siteUrl } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Forex Automation for MT5 with Demo-First Risk Controls",
+  title: "MT5 Forex Automation with Risk Controls",
   description: "Connect your MT5 demo account, choose your risk rules and automate qualifying forex setups with Legnoova. Pause new orders anytime.",
   alternates: { canonical: `${siteUrl}/forex-automation` },
-  openGraph: { title: "Forex Automation for MT5 | Legnoova AI", description: "Simple, demo-first forex automation with clear checks and risk controls.", url: `${siteUrl}/forex-automation`, type: "website" },
+  openGraph: { title: "Forex Automation for MT5 | Legnoova AI", description: "Simple, demo-first forex automation with clear checks and risk controls.", url: `${siteUrl}/forex-automation`, type: "website", siteName: siteConfig.name, images: [siteConfig.ogImage] },
+  twitter: { card: "summary_large_image", title: "Forex Automation for MT5 | Legnoova AI", description: "Simple, demo-first forex automation with clear checks and risk controls.", images: [siteConfig.ogImage.url] },
 };
 
 export default function Page() {

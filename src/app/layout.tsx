@@ -2,8 +2,23 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig, siteUrl } from "@/config/site";
+import { organizationSchema, websiteSchema } from "@/lib/seo-schema";
 import { Analytics } from "@vercel/analytics/next";
+
+const googleSiteVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const bingSiteVerification =
+  process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+
+const verification: NonNullable<Metadata["verification"]> = {};
+if (googleSiteVerification) {
+  verification.google = googleSiteVerification;
+}
+if (bingSiteVerification) {
+  verification.other = { "msvalidate.01": bingSiteVerification };
+}
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,7 +39,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteConfig.name} — AI Forex Signals`,
+    default: siteConfig.defaultTitle,
     template: "%s | Legnoova AI",
   },
   description: siteConfig.description,
@@ -44,13 +59,15 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     url: siteUrl,
     locale: "en_US",
-    title: `${siteConfig.name} — AI Forex Signals`,
+    title: siteConfig.defaultTitle,
     description: siteConfig.description,
+    images: [siteConfig.ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — AI Forex Signals`,
+    title: siteConfig.defaultTitle,
     description: siteConfig.description,
+    images: [siteConfig.ogImage.url],
   },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
@@ -67,6 +84,7 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  ...(Object.keys(verification).length > 0 ? { verification } : {}),
 };
 
 export const viewport: Viewport = {
@@ -88,6 +106,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background dark">
+        <JsonLd data={organizationSchema} />
+        <JsonLd data={websiteSchema} />
         {children}
         <Toaster position="top-center" />
         <Analytics />

@@ -15,6 +15,7 @@ const columns = [
   {
     title: "Support",
     links: [
+      { href: "/about", label: "About Legnoova AI" },
       { href: "/#faq", label: "FAQ" },
       { href: `mailto:${siteConfig.contactEmail}`, label: "Contact" },
     ],
@@ -41,8 +42,9 @@ export function Footer() {
           <div className="md:col-span-2">
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">
-              Legnoova helps you take a closer look at your forex chart before
-              you decide what to do next. You stay in control of every trade.
+              Legnoova AI is a forex chart analysis and MT5 automation platform
+              that gives you a clear second opinion before you decide what to do
+              next. You stay in control of every trade.
             </p>
             <p className="mt-4 text-xs font-medium text-emerald-400/90">
               Secure monthly billing · {MONEY_BACK_DAYS}-day money-back
@@ -88,7 +90,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-center gap-4 border-t border-white/[0.06] pt-8">
           <p className="text-xs text-muted-foreground/70">
-            © {new Date().getFullYear()} Legnoova. All rights reserved.
+            © {new Date().getFullYear()} Legnoova AI. All rights reserved.
           </p>
         </div>
       </div>

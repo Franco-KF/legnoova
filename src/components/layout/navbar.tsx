@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
   { href: "/how-it-works", label: "How It Works" },
+  { href: "/about", label: "About" },
 ];
 
 export function Navbar() {
@@ -23,7 +24,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/[0.06] bg-background/80 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="Legnoova home">
+        <Link href="/" aria-label="Legnoova AI home">
           <Logo />
         </Link>
 

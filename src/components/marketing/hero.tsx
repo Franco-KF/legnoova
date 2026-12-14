@@ -30,11 +30,15 @@ export function Hero() {
           </div>
         </div>
 
+        <p className="animate-fade-in-up animation-delay-100 mx-auto mt-7 text-center text-xs font-semibold uppercase tracking-[0.22em] text-emerald-400 sm:text-sm">
+          Legnoova AI · Forex chart analysis &amp; MT5 automation
+        </p>
+
         {/* Headline */}
         <h1
-          className="animate-fade-in-up animation-delay-100 mx-auto mt-7 max-w-4xl text-center font-heading text-4xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl"
+          className="animate-fade-in-up animation-delay-100 mx-auto mt-3 max-w-4xl text-center font-heading text-4xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl"
         >
-          Read the chart. Automate the trade.{" "}
+          Read your forex chart. Automate the trade.{" "}
           <span className="text-gradient-accent bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
             Trade with less guesswork.
           </span>
