@@ -79,7 +79,8 @@ export const siteConfig = {
     site: "@legnoova",
     creator: "@legnoova",
   },
-  contactEmail: "ntwarifrank100@gmail.com",
+  contactEmail:
+    process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "support@legnoova.com",
   author: "Legnoova AI",
   inLanguage: "en",
 };

@@ -10,6 +10,7 @@ export interface IUser extends Document {
   image?: string;
   passwordHash?: string;
   signalEmailAlerts?: boolean;
+  marketingOptOut?: boolean;
   /** Active paid plan; null/undefined = free tier. */
   plan?: PlanId | null;
   planStatus?: PlanStatus | null;
@@ -52,6 +53,7 @@ const UserSchema = new Schema<IUser>(
     image: { type: String },
     passwordHash: { type: String, select: false },
     signalEmailAlerts: { type: Boolean, default: true },
+    marketingOptOut: { type: Boolean, default: false },
     plan: { type: String, enum: ["analyze", "broker"], default: null },
     planStatus: {
       type: String,

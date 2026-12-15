@@ -12,6 +12,7 @@ import { dbConnect } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { Account } from "@/models/Account";
 import { recordSecurityEvent } from "@/models/AuditLog";
+import { sendWelcomeEmail } from "@/lib/emails/marketing-send";
 
 export const runtime = "nodejs";
 
@@ -83,6 +84,16 @@ export async function GET(req: Request) {
         image: identity.picture,
         emailVerified: new Date(),
       });
+      try {
+        await sendWelcomeEmail({
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          marketingOptOut: user.marketingOptOut,
+        });
+      } catch (error) {
+        console.error("Welcome email failed:", error);
+      }
     } else {
       let changed = false;
       if (!user.image && identity.picture) {

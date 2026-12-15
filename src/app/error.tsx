@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
 
 export default function Error({
   error,
@@ -25,7 +26,7 @@ export default function Error({
       </h1>
       <p className="mt-4 max-w-md text-muted-foreground">
         An unexpected error occurred. Please try again — if the problem
-        persists, contact us at hello@legnoova.com.
+        persists, contact us at {siteConfig.contactEmail}.
       </p>
       <Button onClick={reset} variant="outline" className="mt-8 h-11 rounded-xl px-6">
         <RotateCcw className="h-4 w-4" />

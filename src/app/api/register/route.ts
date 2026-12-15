@@ -9,6 +9,7 @@ import {
 } from "@/lib/rate-limit";
 import { rejectCrossOrigin, requestMeta } from "@/lib/auth/request";
 import { recordSecurityEvent } from "@/models/AuditLog";
+import { sendWelcomeEmail } from "@/lib/emails/marketing-send";
 
 export const runtime = "nodejs";
 
@@ -87,6 +88,17 @@ export async function POST(req: Request) {
       });
     } catch {
       /* non-critical */
+    }
+
+    try {
+      await sendWelcomeEmail({
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        marketingOptOut: user.marketingOptOut,
+      });
+    } catch (error) {
+      console.error("Welcome email failed:", error);
     }
 
     return NextResponse.json(

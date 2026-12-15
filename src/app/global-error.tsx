@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { siteConfig } from "@/config/site";
 
 export default function GlobalError({
   error,
@@ -35,7 +36,7 @@ export default function GlobalError({
         </h1>
         <p style={{ color: "#9aa5a0", maxWidth: "28rem" }}>
           An unexpected error occurred. Please try again — if the problem
-          persists, contact us at hello@legnoova.com.
+          persists, contact us at {siteConfig.contactEmail}.
         </p>
         <button
           onClick={reset}

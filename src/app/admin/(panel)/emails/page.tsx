@@ -1,0 +1,59 @@
+import { redirect } from "next/navigation";
+import { Mail } from "lucide-react";
+import { isAdmin } from "@/lib/admin/auth";
+import { getAudienceCounts } from "@/lib/admin/audiences";
+import { parseEmailList } from "@/lib/admin/audience-options";
+import { MARKETING_TEMPLATES } from "@/emails/marketing";
+import { EmailComposer } from "@/components/admin/email-composer";
+
+export default async function AdminEmailsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ to?: string }>;
+}) {
+  if (!(await isAdmin())) {
+    redirect("/admin/login");
+  }
+
+  const sp = await searchParams;
+  const initialEmails = sp.to ? parseEmailList(sp.to) : [];
+
+  let counts = { all: 0, free: 0, subscribers: 0, canceled: 0 };
+  let loadError: string | null = null;
+  try {
+    counts = await getAudienceCounts();
+  } catch (error) {
+    console.error("Admin email audience load error:", error);
+    loadError = "Could not load audience counts.";
+  }
+
+  return (
+    <div>
+      <header className="mb-6">
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400/80">
+          Outreach
+        </p>
+        <div className="mt-1 flex items-center gap-2.5">
+          <Mail className="h-5 w-5 text-emerald-400" />
+          <h1 className="font-heading text-2xl font-bold">Email center</h1>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Choose a template, pick an audience, preview and send through
+          Mailtrap.
+        </p>
+      </header>
+
+      {loadError && (
+        <div className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          {loadError}
+        </div>
+      )}
+
+      <EmailComposer
+        templates={MARKETING_TEMPLATES}
+        counts={counts}
+        initialEmails={initialEmails}
+      />
+    </div>
+  );
+}
