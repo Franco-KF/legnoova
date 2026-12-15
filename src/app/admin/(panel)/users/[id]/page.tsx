@@ -3,14 +3,16 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowUpRight,
+  ChevronDown,
   CreditCard,
+  Lock,
   Mail,
-  ShieldAlert,
+  Wrench,
 } from "lucide-react";
 import { getAdminUser } from "@/lib/admin/data";
 import {
+  Avatar,
   formatDate,
-  initials,
   PlanBadge,
   StatusBadge,
 } from "@/components/admin/admin-badges";
@@ -24,6 +26,11 @@ function dateTime(value: string | null): string {
     dateStyle: "medium",
     timeStyle: "short",
   });
+}
+
+function cardExpiry(month: number, year: number): string {
+  if (!month || !year) return "—";
+  return `${String(month).padStart(2, "0")}/${String(year).slice(-2)}`;
 }
 
 export default async function AdminUserPage({
@@ -48,11 +55,12 @@ export default async function AdminUserPage({
 
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/10 text-lg font-bold text-emerald-300">
-            {initials(user.name)}
-          </span>
+          <Avatar name={user.name} email={user.email} size="lg" />
           <div className="min-w-0">
-            <h1 className="truncate font-heading text-2xl font-bold">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400/70">
+              Customer profile
+            </p>
+            <h1 className="mt-0.5 truncate font-heading text-2xl font-bold">
               {user.name}
             </h1>
             <p className="truncate text-sm text-muted-foreground">
@@ -76,12 +84,15 @@ export default async function AdminUserPage({
         </Link>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_1.6fr]">
+      <div className="grid gap-6 xl:grid-cols-[0.9fr_1.6fr]">
         <div className="space-y-6">
           <section className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
-            <h2 className="mb-4 font-heading text-base font-semibold">
+            <h2 className="mb-1 font-heading text-base font-semibold">
               Manage account
             </h2>
+            <p className="mb-4 text-xs text-muted-foreground">
+              Manual support overrides for plan and marketing preferences.
+            </p>
             <UserActions
               userId={user.id}
               initialPlan={user.plan}
@@ -92,54 +103,95 @@ export default async function AdminUserPage({
         </div>
 
         <section className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
-          <h2 className="mb-4 font-heading text-base font-semibold">
+          <h2 className="font-heading text-base font-semibold">
             Account details
           </h2>
-          <dl className="divide-y divide-white/[0.06] text-sm">
-            <DetailRow label="Trial ends" value={dateTime(user.trialEndsAt)} />
-            <DetailRow
-              label="Current period ends"
-              value={dateTime(user.planCurrentPeriodEnd)}
-            />
-            <DetailRow
-              label="Signal email alerts"
-              value={user.signalEmailAlerts ? "Enabled" : "Disabled"}
-            />
-            <DetailRow
-              label="Marketing emails"
-              value={user.marketingOptOut ? "Opted out" : "Subscribed"}
-            />
-            <DetailRow
-              label="Paddle customer"
-              value={user.paddleCustomerId ?? "—"}
-              mono
-            />
-            <DetailRow
-              label="Paddle subscription"
-              value={user.paddleSubscriptionId ?? "—"}
-              mono
-            />
-            <DetailRow
-              label="Automation"
-              value={
-                user.brokerAutomationEnabled
-                  ? `Enabled${user.brokerAutomationMode ? ` · ${user.brokerAutomationMode}` : ""}`
-                  : "Disabled"
-              }
-            />
-            <DetailRow
-              label="Risk per trade"
-              value={
-                user.brokerRiskPercent != null
-                  ? `${user.brokerRiskPercent}%`
-                  : "—"
-              }
-            />
-            <DetailRow
-              label="MT5 last heartbeat"
-              value={dateTime(user.mt5LastHeartbeatAt)}
-            />
-          </dl>
+          <p className="text-xs text-muted-foreground">
+            Billing, preferences and automation configuration.
+          </p>
+
+          <div className="mt-5 space-y-6">
+            <div>
+              <h3 className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/60">
+                Subscription
+              </h3>
+              <dl className="divide-y divide-white/[0.06] text-sm">
+                <DetailRow
+                  label="Trial ends"
+                  value={dateTime(user.trialEndsAt)}
+                />
+                <DetailRow
+                  label="Current period ends"
+                  value={dateTime(user.planCurrentPeriodEnd)}
+                />
+              </dl>
+
+              <details className="group mt-3 rounded-xl border border-white/[0.06] bg-white/[0.015]">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2 text-[11px] text-muted-foreground transition-colors hover:text-foreground">
+                  Advanced billing identifiers
+                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+                </summary>
+                <dl className="divide-y divide-white/[0.06] border-t border-white/[0.06] px-3 text-sm">
+                  <DetailRow
+                    label="Paddle customer"
+                    value={user.paddleCustomerId ?? "—"}
+                    mono
+                  />
+                  <DetailRow
+                    label="Paddle subscription"
+                    value={user.paddleSubscriptionId ?? "—"}
+                    mono
+                  />
+                </dl>
+              </details>
+            </div>
+
+            <div>
+              <h3 className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/60">
+                <Mail className="h-3 w-3" />
+                Preferences
+              </h3>
+              <dl className="divide-y divide-white/[0.06] text-sm">
+                <DetailRow
+                  label="Signal email alerts"
+                  value={user.signalEmailAlerts ? "Enabled" : "Disabled"}
+                />
+                <DetailRow
+                  label="Marketing emails"
+                  value={user.marketingOptOut ? "Opted out" : "Subscribed"}
+                />
+              </dl>
+            </div>
+
+            <div>
+              <h3 className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/60">
+                <Wrench className="h-3 w-3" />
+                MT5 automation
+              </h3>
+              <dl className="divide-y divide-white/[0.06] text-sm">
+                <DetailRow
+                  label="Automation"
+                  value={
+                    user.brokerAutomationEnabled
+                      ? `Enabled${user.brokerAutomationMode ? ` · ${user.brokerAutomationMode}` : ""}`
+                      : "Disabled"
+                  }
+                />
+                <DetailRow
+                  label="Risk per trade"
+                  value={
+                    user.brokerRiskPercent != null
+                      ? `${user.brokerRiskPercent}%`
+                      : "—"
+                  }
+                />
+                <DetailRow
+                  label="MT5 last heartbeat"
+                  value={dateTime(user.mt5LastHeartbeatAt)}
+                />
+              </dl>
+            </div>
+          </div>
         </section>
       </div>
 
@@ -148,15 +200,15 @@ export default async function AdminUserPage({
           <div className="flex items-center gap-2">
             <CreditCard className="h-4 w-4 text-emerald-400" />
             <h2 className="font-heading text-base font-semibold">
-              Saved payment methods
+              Payment methods
             </h2>
             <span className="rounded-full border border-white/[0.1] px-2 py-0.5 text-[11px] text-muted-foreground">
               {user.payments.length}
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-amber-300/80">
-            <ShieldAlert className="h-3.5 w-3.5" />
-            Sensitive — admin only
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Lock className="h-3.5 w-3.5" />
+            Card numbers are masked for security
           </span>
         </div>
 
@@ -165,53 +217,47 @@ export default async function AdminUserPage({
             No saved payment methods.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-muted-foreground">
-                  <th className="pb-2 pr-4 font-medium">Brand</th>
-                  <th className="pb-2 pr-4 font-medium">Card number</th>
-                  <th className="pb-2 pr-4 font-medium">Expiry</th>
-                  <th className="pb-2 pr-4 font-medium">Name</th>
-                  <th className="pb-2 pr-4 font-medium">Legnoova code</th>
-                  <th className="pb-2 pr-4 font-medium">Default</th>
-                  <th className="pb-2 font-medium">Added</th>
-                </tr>
-              </thead>
-              <tbody>
-                {user.payments.map((payment) => (
-                  <tr
-                    key={payment.id}
-                    className="border-b border-white/[0.04] last:border-0"
-                  >
-                    <td className="py-2.5 pr-4 capitalize">{payment.brand}</td>
-                    <td className="py-2.5 pr-4 font-mono tracking-wider">
-                      {payment.cardNumber ?? "—"}
-                    </td>
-                    <td className="py-2.5 pr-4 font-mono">
-                      {String(payment.expMonth).padStart(2, "0")}/
-                      {String(payment.expYear).slice(-2)}
-                    </td>
-                    <td className="py-2.5 pr-4">{payment.name ?? "—"}</td>
-                    <td className="py-2.5 pr-4 font-mono">
-                      {payment.companyCode ?? "—"}
-                    </td>
-                    <td className="py-2.5 pr-4">
-                      {payment.isDefault ? (
-                        <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] text-emerald-300">
-                          Default
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </td>
-                    <td className="py-2.5 text-xs text-muted-foreground">
-                      {formatDate(payment.createdAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid gap-3 md:grid-cols-2">
+            {user.payments.map((payment) => (
+              <div
+                key={payment.id}
+                className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4"
+              >
+                <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-muted-foreground">
+                  <CreditCard className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-medium capitalize">
+                      {payment.brand && payment.brand !== "unknown"
+                        ? payment.brand
+                        : "Card"}
+                    </span>
+                    {payment.last4 ? (
+                      <span className="font-mono text-xs tracking-wider text-muted-foreground">
+                        •••• {payment.last4}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-muted-foreground">
+                        on file
+                      </span>
+                    )}
+                    {payment.isDefault && (
+                      <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                        Primary
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Expires {cardExpiry(payment.expMonth, payment.expYear)}
+                    {payment.name ? ` · ${payment.name}` : ""}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground/70">
+                    Saved {formatDate(payment.createdAt)}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>

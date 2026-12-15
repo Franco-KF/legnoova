@@ -3,16 +3,15 @@ import { dbConnect } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { PaymentMethod } from "@/models/PaymentMethod";
 import { PLANS } from "@/config/plans";
-import { decryptCard, decryptPaymentField } from "@/lib/card-crypto";
+import { decryptPaymentField } from "@/lib/card-crypto";
 
 export type AdminPayment = {
   id: string;
   brand: string;
-  cardNumber: string | null;
+  last4: string;
   expMonth: number;
   expYear: number;
   name: string | null;
-  companyCode: string | null;
   isDefault: boolean;
   createdAt: string;
 };
@@ -55,12 +54,37 @@ export type AdminPaymentRow = {
   userId: string;
   userName: string;
   userEmail: string;
+  userExists: boolean;
   plan: string | null;
   planStatus: string | null;
   brand: string;
   last4: string;
   isDefault: boolean;
   createdAt: string;
+};
+
+export type AdminBillingSummary = {
+  mrr: number;
+  activeSubscribers: number;
+  trialingUsers: number;
+  pastDueUsers: number;
+  canceledUsers: number;
+  savedMethods: number;
+};
+
+export type AdminPaymentFilters = {
+  q?: string;
+  plan?: string;
+  status?: string;
+  page?: number;
+};
+
+export type AdminPaymentList = {
+  payments: AdminPaymentRow[];
+  total: number;
+  page: number;
+  pages: number;
+  pageSize: number;
 };
 
 export type AdminUserFilters = {
@@ -96,7 +120,6 @@ export type AdminOverview = {
   pastDueUsers: number;
   canceledUsers: number;
   mrr: number;
-  savedCards: number;
   marketingOptOuts: number;
   trialsEndingSoon: number;
   planMix: AdminPlanMix[];
@@ -105,7 +128,7 @@ export type AdminOverview = {
 };
 
 const PAYMENT_SELECT =
-  "+card +expMonthEncrypted +expYearEncrypted +nameEncrypted +companyCodeEncrypted +expMonth +expYear +name +ckNumber";
+  "+expMonthEncrypted +expYearEncrypted +nameEncrypted +expMonth +expYear +name";
 
 function toIso(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
@@ -132,33 +155,17 @@ function decryptValue(value: unknown): string | null {
 }
 
 function toAdminPayment(m: Record<string, unknown>): AdminPayment {
-  const card = m.card as
-    | { ciphertext?: string; iv?: string; tag?: string }
-    | undefined;
-
-  const cardNumber =
-    card?.ciphertext && card?.iv && card?.tag
-      ? decryptCard({
-          ciphertext: card.ciphertext,
-          iv: card.iv,
-          tag: card.tag,
-        })
-      : null;
-
   const decryptedMonth = decryptValue(m.expMonthEncrypted);
   const decryptedYear = decryptValue(m.expYearEncrypted);
   const decryptedName = decryptValue(m.nameEncrypted);
-  const decryptedCompanyCode = decryptValue(m.companyCodeEncrypted);
 
   return {
     id: String(m._id),
     brand: String(m.brand ?? "unknown"),
-    cardNumber,
+    last4: String(m.last4 ?? ""),
     expMonth: Number(decryptedMonth ?? m.expMonth ?? 0),
     expYear: Number(decryptedYear ?? m.expYear ?? 0),
     name: decryptedName ?? (m.name as string | undefined) ?? null,
-    companyCode:
-      decryptedCompanyCode ?? (m.ckNumber as string | undefined) ?? null,
     isDefault: Boolean(m.isDefault),
     createdAt: toIso(m.createdAt),
   };
@@ -243,7 +250,6 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     totalUsers,
     newUsers7d,
     newUsers30d,
-    savedCards,
     marketingOptOuts,
     trialsEndingSoon,
     planRows,
@@ -253,7 +259,6 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     User.countDocuments({}),
     User.countDocuments({ createdAt: { $gte: start7d } }),
     User.countDocuments({ createdAt: { $gte: start30d } }),
-    PaymentMethod.countDocuments({}),
     User.countDocuments({ marketingOptOut: true }),
     User.countDocuments({
       planStatus: "trialing",
@@ -373,7 +378,6 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     pastDueUsers,
     canceledUsers,
     mrr,
-    savedCards,
     marketingOptOuts,
     trialsEndingSoon,
     planMix: [mix.free, mix.analyze, mix.broker],
@@ -476,34 +480,136 @@ export async function getAdminUser(
   };
 }
 
-export async function getAdminPayments(limit = 200): Promise<AdminPaymentRow[]> {
+export async function getAdminBillingSummary(): Promise<AdminBillingSummary> {
   await dbConnect();
 
-  const methods = await PaymentMethod.find({})
-    .sort({ createdAt: -1 })
-    .limit(limit)
+  const [savedMethods, rows] = await Promise.all([
+    PaymentMethod.countDocuments({}),
+    User.aggregate([
+      { $match: { plan: { $in: ["analyze", "broker"] } } },
+      {
+        $group: {
+          _id: { plan: "$plan", status: "$planStatus" },
+          count: { $sum: 1 },
+        },
+      },
+    ]),
+  ]);
+
+  let mrr = 0;
+  let activeSubscribers = 0;
+  let trialingUsers = 0;
+  let pastDueUsers = 0;
+  let canceledUsers = 0;
+
+  for (const row of rows as Array<{
+    _id: { plan?: string | null; status?: string | null };
+    count: number;
+  }>) {
+    const plan = PLANS.find((entry) => entry.id === row._id.plan);
+    if (row._id.status === "active") {
+      activeSubscribers += row.count;
+      mrr += (plan?.price ?? 0) * row.count;
+    }
+    if (row._id.status === "trialing") trialingUsers += row.count;
+    if (row._id.status === "past_due") pastDueUsers += row.count;
+    if (row._id.status === "canceled") canceledUsers += row.count;
+  }
+
+  return {
+    mrr,
+    activeSubscribers,
+    trialingUsers,
+    pastDueUsers,
+    canceledUsers,
+    savedMethods,
+  };
+}
+
+export async function getAdminPayments(
+  filters: AdminPaymentFilters = {}
+): Promise<AdminPaymentList> {
+  await dbConnect();
+
+  const pageSize = 20;
+  const conditions: Record<string, unknown>[] = [];
+
+  const q = filters.q?.trim().slice(0, 120);
+  if (q) {
+    const regex = new RegExp(escapeRegex(q), "i");
+    conditions.push({ $or: [{ name: regex }, { email: regex }] });
+  }
+
+  if (filters.plan === "free") {
+    conditions.push({ $or: [{ plan: null }, { plan: { $exists: false } }] });
+  } else if (filters.plan === "analyze" || filters.plan === "broker") {
+    conditions.push({ plan: filters.plan });
+  }
+
+  if (filters.status === "none") {
+    conditions.push({
+      $or: [{ planStatus: null }, { planStatus: { $exists: false } }],
+    });
+  } else if (
+    filters.status === "active" ||
+    filters.status === "trialing" ||
+    filters.status === "past_due" ||
+    filters.status === "canceled"
+  ) {
+    conditions.push({ planStatus: filters.status });
+  }
+
+  let methodQuery: Record<string, unknown> = {};
+  if (conditions.length > 0) {
+    const matchedUsers = await User.find({ $and: conditions })
+      .select("_id")
+      .lean();
+    if (matchedUsers.length === 0) {
+      return { payments: [], total: 0, page: 1, pages: 1, pageSize };
+    }
+    methodQuery = {
+      userId: { $in: matchedUsers.map((user) => user._id) },
+    };
+  }
+
+  const total = await PaymentMethod.countDocuments(methodQuery);
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(1, filters.page ?? 1), pages);
+
+  const methods = await PaymentMethod.find(methodQuery)
+    .sort({ isDefault: -1, createdAt: -1 })
+    .skip((page - 1) * pageSize)
+    .limit(pageSize)
     .select("userId brand last4 isDefault createdAt")
     .lean();
 
-  const userIds = methods.map((method) => method.userId);
-  const users = await User.find({ _id: { $in: userIds } })
+  const users = await User.find({
+    _id: { $in: methods.map((method) => method.userId) },
+  })
     .select("name email plan planStatus")
     .lean();
   const byId = new Map(users.map((user) => [String(user._id), user]));
 
-  return methods.map((method) => {
-    const user = byId.get(String(method.userId));
-    return {
-      id: String(method._id),
-      userId: String(method.userId),
-      userName: user?.name ?? "Deleted user",
-      userEmail: user?.email ?? "—",
-      plan: user?.plan ?? null,
-      planStatus: user?.planStatus ?? null,
-      brand: String(method.brand ?? "unknown"),
-      last4: String(method.last4 ?? ""),
-      isDefault: Boolean(method.isDefault),
-      createdAt: toIso(method.createdAt),
-    };
-  });
+  return {
+    payments: methods.map((method) => {
+      const user = byId.get(String(method.userId));
+      return {
+        id: String(method._id),
+        userId: String(method.userId),
+        userName: user?.name ?? "Deleted user",
+        userEmail: user?.email ?? "—",
+        userExists: Boolean(user),
+        plan: user?.plan ?? null,
+        planStatus: user?.planStatus ?? null,
+        brand: String(method.brand ?? "unknown"),
+        last4: String(method.last4 ?? ""),
+        isDefault: Boolean(method.isDefault),
+        createdAt: toIso(method.createdAt),
+      };
+    }),
+    total,
+    page,
+    pages,
+    pageSize,
+  };
 }

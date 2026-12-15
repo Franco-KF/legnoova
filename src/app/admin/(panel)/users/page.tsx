@@ -1,15 +1,24 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Filter,
   Mail,
   Search,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { getAdminUsers } from "@/lib/admin/data";
 import {
+  PLAN_FILTERS,
+  STATUS_FILTERS,
+  planFilterLabel,
+  statusFilterLabel,
+} from "@/lib/admin/filter-options";
+import {
+  Avatar,
   formatDate,
-  initials,
   PlanBadge,
   StatusBadge,
 } from "@/components/admin/admin-badges";
@@ -19,22 +28,6 @@ const inputClass =
 
 const selectClass =
   "h-10 w-full appearance-none rounded-xl border border-white/[0.12] bg-white/[0.03] px-3 text-sm text-foreground outline-none transition-colors focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/15";
-
-const PLANS = [
-  { value: "", label: "All plans" },
-  { value: "free", label: "Free" },
-  { value: "analyze", label: "Forex Essentials" },
-  { value: "broker", label: "MT5 Automation" },
-];
-
-const STATUSES = [
-  { value: "", label: "All statuses" },
-  { value: "active", label: "Active" },
-  { value: "trialing", label: "Trialing" },
-  { value: "past_due", label: "Past due" },
-  { value: "canceled", label: "Canceled" },
-  { value: "none", label: "No status" },
-];
 
 export default async function AdminUsersPage({
   searchParams,
@@ -73,6 +66,19 @@ export default async function AdminUsersPage({
     const suffix = params.toString();
     return `/admin/users${suffix ? `?${suffix}` : ""}`;
   }
+
+  function clearHref(remove: "q" | "plan" | "status") {
+    const params = new URLSearchParams();
+    if (q && remove !== "q") params.set("q", q);
+    if (plan && remove !== "plan") params.set("plan", plan);
+    if (status && remove !== "status") params.set("status", status);
+    const suffix = params.toString();
+    return `/admin/users${suffix ? `?${suffix}` : ""}`;
+  }
+
+  const from =
+    data && data.total > 0 ? (data.page - 1) * data.pageSize + 1 : 0;
+  const to = data ? Math.min(data.page * data.pageSize, data.total) : 0;
 
   return (
     <div>
@@ -135,7 +141,7 @@ export default async function AdminUsersPage({
               defaultValue={plan}
               className={selectClass}
             >
-              {PLANS.map((option) => (
+              {PLAN_FILTERS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -156,7 +162,7 @@ export default async function AdminUsersPage({
               defaultValue={status}
               className={selectClass}
             >
-              {STATUSES.map((option) => (
+              {STATUS_FILTERS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
@@ -183,6 +189,47 @@ export default async function AdminUsersPage({
           </div>
         </div>
       </form>
+
+      {filtered && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+            Active filters
+          </span>
+          {q && (
+            <Link
+              href={clearHref("q")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1 text-[11px] text-emerald-200 transition-colors hover:bg-emerald-400/[0.14]"
+            >
+              Search: {q}
+              <X className="h-3 w-3" />
+            </Link>
+          )}
+          {plan && (
+            <Link
+              href={clearHref("plan")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1 text-[11px] text-emerald-200 transition-colors hover:bg-emerald-400/[0.14]"
+            >
+              Plan: {planFilterLabel(plan)}
+              <X className="h-3 w-3" />
+            </Link>
+          )}
+          {status && (
+            <Link
+              href={clearHref("status")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1 text-[11px] text-emerald-200 transition-colors hover:bg-emerald-400/[0.14]"
+            >
+              Status: {statusFilterLabel(status)}
+              <X className="h-3 w-3" />
+            </Link>
+          )}
+          <Link
+            href="/admin/users"
+            className="text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Clear all
+          </Link>
+        </div>
+      )}
 
       {error && (
         <div className="mb-5 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
@@ -223,9 +270,11 @@ export default async function AdminUsersPage({
                         href={`/admin/users/${user.id}`}
                         className="flex items-center gap-3"
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-semibold text-emerald-300">
-                          {initials(user.name)}
-                        </span>
+                        <Avatar
+                          name={user.name}
+                          email={user.email}
+                          size="sm"
+                        />
                         <span className="min-w-0">
                           <span className="block truncate font-medium group-hover:text-emerald-300">
                             {user.name}
@@ -276,32 +325,39 @@ export default async function AdminUsersPage({
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] px-5 py-3 text-xs text-muted-foreground">
             <span>
-              Page {data.page} of {data.pages} · {data.total.toLocaleString()}{" "}
-              total
+              Showing {from}–{to} of {data.total.toLocaleString()} ·{" "}
+              {data.pageSize} per page
             </span>
             <div className="flex items-center gap-2">
               {data.page > 1 ? (
                 <Link
                   href={pageHref(data.page - 1)}
-                  className="rounded-lg border border-white/[0.12] px-3 py-1.5 transition-colors hover:bg-white/[0.04] hover:text-foreground"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] px-2.5 transition-colors hover:bg-white/[0.04] hover:text-foreground"
                 >
+                  <ChevronLeft className="h-3.5 w-3.5" />
                   Previous
                 </Link>
               ) : (
-                <span className="rounded-lg border border-white/[0.06] px-3 py-1.5 opacity-40">
+                <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/[0.06] px-2.5 opacity-40">
+                  <ChevronLeft className="h-3.5 w-3.5" />
                   Previous
                 </span>
               )}
+              <span className="px-1">
+                {data.page} / {data.pages}
+              </span>
               {data.page < data.pages ? (
                 <Link
                   href={pageHref(data.page + 1)}
-                  className="rounded-lg border border-white/[0.12] px-3 py-1.5 transition-colors hover:bg-white/[0.04] hover:text-foreground"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] px-2.5 transition-colors hover:bg-white/[0.04] hover:text-foreground"
                 >
                   Next
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
               ) : (
-                <span className="rounded-lg border border-white/[0.06] px-3 py-1.5 opacity-40">
+                <span className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/[0.06] px-2.5 opacity-40">
                   Next
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </span>
               )}
             </div>

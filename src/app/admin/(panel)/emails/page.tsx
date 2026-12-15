@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Mail } from "lucide-react";
+import { Sparkles, Users } from "lucide-react";
 import { isAdmin } from "@/lib/admin/auth";
 import { getAudienceCounts } from "@/lib/admin/audiences";
 import { parseEmailList } from "@/lib/admin/audience-options";
@@ -29,18 +29,27 @@ export default async function AdminEmailsPage({
 
   return (
     <div>
-      <header className="mb-6">
-        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400/80">
-          Outreach
-        </p>
-        <div className="mt-1 flex items-center gap-2.5">
-          <Mail className="h-5 w-5 text-emerald-400" />
-          <h1 className="font-heading text-2xl font-bold">Email center</h1>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-emerald-400/80">
+            Growth
+          </p>
+          <h1 className="mt-1 font-heading text-2xl font-bold">Email center</h1>
+          <p className="text-sm text-muted-foreground">
+            Choose a template, pick an audience, preview and send through
+            Mailtrap.
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Choose a template, pick an audience, preview and send through
-          Mailtrap.
-        </p>
+        <div className="flex flex-wrap gap-2">
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.09] bg-white/[0.03] px-3 text-[11px] text-muted-foreground">
+            <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+            {MARKETING_TEMPLATES.length} templates
+          </span>
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.09] bg-white/[0.03] px-3 text-[11px] text-muted-foreground">
+            <Users className="h-3.5 w-3.5 text-cyan-300" />
+            {counts.all.toLocaleString()} reachable
+          </span>
+        </div>
       </header>
 
       {loadError && (
