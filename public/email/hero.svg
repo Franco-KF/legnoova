@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="420" viewBox="0 0 1120 420">
+  <defs>
+    <linearGradient id="barA" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#065f46" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="barB" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#0e7490" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#10b981" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1120" height="420" fill="#07110d"/>
+  <rect width="1120" height="420" fill="url(#grid)"/>
+  <circle cx="1010" cy="40" r="300" fill="url(#glowA)"/>
+  <circle cx="80" cy="410" r="330" fill="url(#glowB)"/>
+
+  <path d="M140 318 L300 288 L460 250 L620 214 L780 174 L960 118"
+        fill="none" stroke="#34d399" stroke-opacity="0.26" stroke-width="2"
+        stroke-dasharray="4 10" stroke-linecap="round"/>
+
+  <rect x="190" y="262" width="92" height="118" rx="16" fill="url(#barA)" opacity="0.62"/>
+  <rect x="352" y="224" width="92" height="156" rx="16" fill="url(#barA)" opacity="0.8"/>
+  <rect x="514" y="180" width="92" height="200" rx="16" fill="url(#barA)"/>
+  <rect x="676" y="204" width="92" height="176" rx="16" fill="url(#barB)" opacity="0.75"/>
+  <rect x="838" y="140" width="92" height="240" rx="16" fill="url(#barB)"/>
+  <circle cx="884" cy="116" r="11" fill="#a7f3d0"/>
+
+  <path d="M140 382 H990" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+</svg>

@@ -68,6 +68,18 @@ describe("marketing email templates", () => {
     expect(official.html).toContain("https://www.legnoova.com/app/signals");
   });
 
+  it("renders the brand mark, hero artwork and favicon metadata", () => {
+    const rendered = renderMarketingEmail({
+      templateId: "welcome",
+      unsubscribeUrl: "https://www.legnoova.com/api/unsubscribe?token=test",
+    });
+
+    expect(rendered.html).toContain("/email/logo-mark.png");
+    expect(rendered.html).toContain("/email/hero.png");
+    expect(rendered.html).toContain('rel="icon"');
+    expect(rendered.html).toContain('rel="apple-touch-icon"');
+  });
+
   it("falls back to the welcome template for unknown ids", () => {
     expect(getMarketingTemplate("nope")).toBeUndefined();
     const rendered = renderMarketingEmail({ templateId: "nope" });

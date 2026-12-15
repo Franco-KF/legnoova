@@ -1,5 +1,13 @@
 import { APP_URL, SUPPORT_EMAIL } from "@/lib/public-url";
 
+const BRAND_MARK_URL = `${APP_URL}/email/logo-mark.png`;
+const HERO_IMAGE_URL = `${APP_URL}/email/hero.png`;
+const FAVICON_URL = `${APP_URL}/icon.svg`;
+const APPLE_ICON_URL = `${APP_URL}/apple-icon`;
+
+const FONT_STACK =
+  "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
 export type MarketingTemplateId =
   | "welcome"
   | "free-upgrade"
@@ -196,10 +204,10 @@ function resolveCtaUrl(path: string | undefined, fallback: string): string {
 function bulletRow(text: string): string {
   return `
     <tr>
-      <td style="padding:0 0 12px 0;vertical-align:top;width:26px;">
-        <div style="width:20px;height:20px;border-radius:999px;background:#10b981;color:#04140d;font:700 12px/20px Arial,sans-serif;text-align:center;">&#10003;</div>
+      <td style="padding:0 0 11px 0;vertical-align:top;width:24px;">
+        <div style="width:18px;height:18px;border-radius:999px;background-color:#10b981;color:#04140d;font-family:Arial,sans-serif;font-size:11px;line-height:18px;font-weight:700;text-align:center;">&#10003;</div>
       </td>
-      <td style="padding:0 0 12px 8px;color:#c9d2ce;font:14px/1.6 Arial,sans-serif;">${escapeHtml(text)}</td>
+      <td style="padding:0 0 11px 9px;color:#c3d0c9;font-family:${FONT_STACK};font-size:14px;line-height:1.6;">${escapeHtml(text)}</td>
     </tr>
   `;
 }
@@ -250,56 +258,147 @@ export function renderMarketingEmail(
   const safeHeadline = escapeHtml(headline);
   const safeMessage = escapeHtml(message).replace(/\r?\n/g, "<br/>");
   const safeCtaLabel = escapeHtml(ctaLabel);
+  const safeCategory = escapeHtml(template.category);
   const safeFootnote = escapeHtml(template.footnote);
   const safeUnsub = escapeHtml(unsubscribeUrl);
   const safeSupport = escapeHtml(SUPPORT_EMAIL);
+  const safeAppUrl = escapeHtml(APP_URL);
+  const safeBrandMark = escapeHtml(BRAND_MARK_URL);
+  const safeHeroImage = escapeHtml(HERO_IMAGE_URL);
+  const safeFavicon = escapeHtml(FAVICON_URL);
+  const safeAppleIcon = escapeHtml(APPLE_ICON_URL);
   const preheader = escapeHtml(message.slice(0, 140));
 
   const html = `<!doctype html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="x-apple-disable-message-reformatting" />
     <meta name="color-scheme" content="dark light" />
+    <meta name="supported-color-schemes" content="dark light" />
     <title>${escapeHtml(subject)}</title>
+    <link rel="icon" type="image/svg+xml" href="${safeFavicon}" />
+    <link rel="apple-touch-icon" href="${safeAppleIcon}" />
+    <style>
+      @media (max-width: 620px) {
+        .email-container { width: 100% !important; }
+        .email-padding { padding-left: 22px !important; padding-right: 22px !important; }
+        .email-hero { width: 100% !important; height: auto !important; }
+        .email-h1 { font-size: 26px !important; line-height: 1.28 !important; }
+        .email-btn a { display: block !important; text-align: center !important; }
+        .email-brand-domain { display: none !important; }
+        .email-stat { padding-left: 4px !important; padding-right: 4px !important; }
+      }
+    </style>
   </head>
-  <body style="margin:0;padding:0;background-color:#060a0d;">
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${preheader}</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#060a0d;">
+  <body style="margin:0;padding:0;width:100%;background-color:#050807;">
+    <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;color:transparent;font-size:1px;line-height:1px;mso-hide:all;">${preheader}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#050807;">
       <tr>
-        <td align="center" style="padding:32px 12px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+        <td align="center" style="padding:28px 12px 40px 12px;">
+          <table role="presentation" class="email-container" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
             <tr>
-              <td style="padding:0 4px 18px 4px;">
-                <span style="display:inline-block;background:#10b981;color:#04140d;font:700 12px/1 Arial,sans-serif;letter-spacing:0.12em;padding:9px 12px;border-radius:8px;text-transform:uppercase;">Legnoova</span>
-                <span style="color:#6e7b75;font:12px/1 Arial,sans-serif;padding-left:8px;">AI trading clarity</span>
-              </td>
-            </tr>
-            <tr>
-              <td style="background-color:#0e1620;border:1px solid #1e2a37;border-radius:18px;padding:34px 32px 30px 32px;">
-                <p style="margin:0 0 12px 0;color:#10b981;font:700 11px/1 Arial,sans-serif;letter-spacing:0.16em;text-transform:uppercase;">${escapeHtml(template.category)}</p>
-                <h1 style="margin:0 0 14px 0;color:#ffffff;font:700 27px/1.25 Arial,sans-serif;">${safeHeadline}</h1>
-                <p style="margin:0 0 24px 0;color:#9aa7a1;font:15px/1.7 Arial,sans-serif;">${safeMessage}</p>
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
-                  ${template.bullets.map(bulletRow).join("")}
-                </table>
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px 0;">
+              <td style="padding:0 4px 16px 4px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td style="border-radius:12px;background-color:#10b981;">
-                      <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:14px 28px;border-radius:12px;color:#04140d;font:700 15px/1 Arial,sans-serif;text-decoration:none;">${safeCtaLabel} &rarr;</a>
+                    <td align="left" style="vertical-align:middle;">
+                      <a href="${safeAppUrl}" style="text-decoration:none;">
+                        <img src="${safeBrandMark}" width="38" height="38" alt="Legnoova" style="display:inline-block;vertical-align:middle;border:0;border-radius:10px;" />
+                        <span style="display:inline-block;vertical-align:middle;padding-left:10px;color:#f2f7f4;font-family:${FONT_STACK};font-size:18px;line-height:38px;font-weight:700;letter-spacing:-0.3px;">Legnoova</span>
+                        <span style="display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 6px;border:1px solid rgba(52,211,153,0.35);border-radius:6px;color:#6ee7b7;font-family:${FONT_STACK};font-size:9px;line-height:1;font-weight:700;letter-spacing:0.12em;">AI</span>
+                      </a>
+                    </td>
+                    <td class="email-brand-domain" align="right" style="vertical-align:middle;color:#647a70;font-family:${FONT_STACK};font-size:12px;line-height:1.4;">
+                      <a href="${safeAppUrl}" style="color:#8aa398;text-decoration:none;">legnoova.com</a>
                     </td>
                   </tr>
                 </table>
-                <p style="margin:0 0 20px 0;color:#7d8a84;font:13px/1.6 Arial,sans-serif;">${safeFootnote}</p>
-                <div style="border-top:1px solid #1e2a37;padding-top:16px;">
-                  <p style="margin:0;color:#6e7b75;font:12px/1.6 Arial,sans-serif;">Risk-first by design. Legnoova gives you analysis and structure — you stay in control of every trade. Trading involves risk and past performance does not guarantee future results.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-size:0;line-height:0;">
+                <a href="${escapeHtml(ctaUrl)}" style="text-decoration:none;">
+                  <img src="${safeHeroImage}" width="600" height="225" alt="Legnoova AI chart review — trend, key levels and a risk-first plan" class="email-hero" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:16px 16px 0 0;background-color:#07110d;" />
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color:#0b1511;border:1px solid #182820;border-top:0;border-radius:0 0 18px 18px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="33%" height="3" style="height:3px;background-color:#34d399;font-size:0;line-height:0;">&nbsp;</td>
+                    <td width="34%" height="3" style="height:3px;background-color:#2dd4bf;font-size:0;line-height:0;">&nbsp;</td>
+                    <td width="33%" height="3" style="height:3px;background-color:#22d3ee;font-size:0;line-height:0;">&nbsp;</td>
+                  </tr>
+                </table>
+                <div class="email-padding" style="padding:32px 38px 34px 38px;">
+                  <p style="margin:0 0 14px 0;color:#34d399;font-family:${FONT_STACK};font-size:11px;line-height:1.2;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;">
+                    <span style="display:inline-block;width:6px;height:6px;border-radius:6px;background-color:#34d399;vertical-align:middle;margin-right:8px;"></span>${safeCategory}
+                  </p>
+                  <h1 class="email-h1" style="margin:0 0 14px 0;color:#ffffff;font-family:${FONT_STACK};font-size:30px;line-height:1.22;font-weight:800;letter-spacing:-0.6px;">${safeHeadline}</h1>
+                  <p style="margin:0 0 24px 0;color:#a9b8b0;font-family:${FONT_STACK};font-size:15px;line-height:1.7;">${safeMessage}</p>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#08120e;border:1px solid #15251d;border-radius:14px;margin:0 0 22px 0;">
+                    <tr>
+                      <td style="padding:18px 20px 8px 20px;">
+                        <p style="margin:0 0 12px 0;color:#6f8a7d;font-family:${FONT_STACK};font-size:10px;line-height:1.2;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;">Inside your workspace</p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                          ${template.bullets.map(bulletRow).join("")}
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #15251d;border-bottom:1px solid #15251d;margin:0 0 26px 0;">
+                    <tr>
+                      <td class="email-stat" width="33.33%" align="center" style="padding:14px 6px;vertical-align:top;">
+                        <p style="margin:0;color:#e8f2ec;font-family:${FONT_STACK};font-size:18px;line-height:1.1;font-weight:800;">7</p>
+                        <p style="margin:4px 0 0 0;color:#6f8a7d;font-family:${FONT_STACK};font-size:11px;line-height:1.35;">strategy lenses</p>
+                      </td>
+                      <td class="email-stat" width="33.33%" align="center" style="padding:14px 6px;vertical-align:top;border-left:1px solid #15251d;border-right:1px solid #15251d;">
+                        <p style="margin:0;color:#e8f2ec;font-family:${FONT_STACK};font-size:18px;line-height:1.1;font-weight:800;">3</p>
+                        <p style="margin:4px 0 0 0;color:#6f8a7d;font-family:${FONT_STACK};font-size:11px;line-height:1.35;">trade levels</p>
+                      </td>
+                      <td class="email-stat" width="33.33%" align="center" style="padding:14px 6px;vertical-align:top;">
+                        <p style="margin:0;color:#e8f2ec;font-family:${FONT_STACK};font-size:18px;line-height:1.1;font-weight:800;">1</p>
+                        <p style="margin:4px 0 0 0;color:#6f8a7d;font-family:${FONT_STACK};font-size:11px;line-height:1.35;">clear plan</p>
+                      </td>
+                    </tr>
+                  </table>
+                  <table role="presentation" class="email-btn" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px 0;">
+                    <tr>
+                      <td align="left">
+                        <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;background-color:#10b981;color:#04140d;font-family:${FONT_STACK};font-size:15px;line-height:1;font-weight:700;text-decoration:none;padding:15px 28px;border-radius:12px;box-shadow:0 8px 20px rgba(16,185,129,0.22);">${safeCtaLabel} &rarr;</a>
+                      </td>
+                    </tr>
+                  </table>
+                  <p style="margin:0 0 22px 0;color:#7d9087;font-family:${FONT_STACK};font-size:13px;line-height:1.65;">${safeFootnote}</p>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #15251d;">
+                    <tr>
+                      <td width="30" style="padding:18px 10px 0 0;vertical-align:top;">
+                        <img src="${safeBrandMark}" width="22" height="22" alt="" style="display:block;border:0;border-radius:6px;opacity:0.9;" />
+                      </td>
+                      <td style="padding:16px 0 0 0;color:#6f8a7d;font-family:${FONT_STACK};font-size:12px;line-height:1.65;">
+                        <strong style="color:#a9b8b0;font-weight:600;">Risk-first by design.</strong> You get analysis and structure — you stay in control of every trade.
+                      </td>
+                    </tr>
+                  </table>
                 </div>
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 8px 0 8px;text-align:center;">
-                <p style="margin:0 0 6px 0;color:#8a968f;font:12px/1.6 Arial,sans-serif;">Legnoova AI &middot; <a href="mailto:${safeSupport}" style="color:#10b981;text-decoration:none;">${safeSupport}</a></p>
-                <p style="margin:0;color:#5d6963;font:11px/1.6 Arial,sans-serif;">You're receiving this because you created a Legnoova account. <a href="${safeUnsub}" style="color:#8a968f;text-decoration:underline;">Unsubscribe from product updates</a>.</p>
+              <td style="padding:20px 10px 0 10px;text-align:center;">
+                <p style="margin:0 0 8px 0;color:#7e8f86;font-family:${FONT_STACK};font-size:12px;line-height:1.65;">
+                  <span style="color:#e8f2ec;font-weight:600;">Legnoova AI</span> &middot;
+                  <a href="${safeAppUrl}" style="color:#34d399;text-decoration:none;">legnoova.com</a> &middot;
+                  <a href="mailto:${safeSupport}" style="color:#34d399;text-decoration:none;">${safeSupport}</a>
+                </p>
+                <p style="margin:0 0 10px 0;color:#5d6c64;font-family:${FONT_STACK};font-size:11px;line-height:1.65;">
+                  You're receiving this because you have a Legnoova account.
+                  <a href="${safeUnsub}" style="color:#8aa398;text-decoration:underline;">Unsubscribe from product updates</a>.
+                </p>
+                <p style="margin:0;color:#445149;font-family:${FONT_STACK};font-size:10px;line-height:1.65;">
+                  Trading involves risk. Past performance does not guarantee future results. Legnoova is a decision-support tool, not financial advice.
+                </p>
               </td>
             </tr>
           </table>
