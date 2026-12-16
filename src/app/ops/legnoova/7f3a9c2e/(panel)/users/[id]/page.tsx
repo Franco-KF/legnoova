@@ -10,6 +10,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { getAdminUser } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/paths";
 import {
   Avatar,
   formatDate,
@@ -46,7 +47,7 @@ export default async function AdminUserPage({
   return (
     <div>
       <Link
-        href="/admin/users"
+          href={adminPath("/users")}
         className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-emerald-300"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -76,7 +77,7 @@ export default async function AdminUserPage({
           </div>
         </div>
         <Link
-          href={`/admin/emails?to=${encodeURIComponent(user.email)}`}
+          href={adminPath(`/emails?to=${encodeURIComponent(user.email)}`)}
           className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-400"
         >
           <Mail className="h-4 w-4" />
@@ -264,7 +265,7 @@ export default async function AdminUserPage({
 
       <div className="mt-6">
         <Link
-          href="/admin/users"
+        href={adminPath("/users")}
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-emerald-300"
         >
           Back to all users

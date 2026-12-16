@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Sparkles, Users } from "lucide-react";
 import { isAdmin } from "@/lib/admin/auth";
+import { ADMIN_LOGIN_PATH } from "@/lib/admin/paths";
 import { getAudienceCounts } from "@/lib/admin/audiences";
 import { parseEmailList } from "@/lib/admin/audience-options";
 import { MARKETING_TEMPLATES } from "@/emails/marketing";
@@ -12,7 +13,7 @@ export default async function AdminEmailsPage({
   searchParams: Promise<{ to?: string }>;
 }) {
   if (!(await isAdmin())) {
-    redirect("/admin/login");
+    redirect(ADMIN_LOGIN_PATH);
   }
 
   const sp = await searchParams;

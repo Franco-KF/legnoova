@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { getAdminOverview } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/paths";
 import {
   Avatar,
   formatDate,
@@ -81,14 +82,14 @@ export default async function AdminOverviewPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/admin/users"
+            href={adminPath("/users")}
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-4 text-sm font-medium transition-colors hover:bg-white/[0.06]"
           >
             <Users className="h-4 w-4" />
             Manage users
           </Link>
           <Link
-            href="/admin/emails"
+            href={adminPath("/emails")}
             className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-400"
           >
             <Mail className="h-4 w-4" />
@@ -133,8 +134,8 @@ export default async function AdminOverviewPage() {
           }
           href={
             overview.pastDueUsers > 0
-              ? "/admin/users?status=past_due"
-              : "/admin/users?status=trialing"
+              ? adminPath("/users?status=past_due")
+              : adminPath("/users?status=trialing")
           }
         />
       </div>
@@ -287,7 +288,7 @@ export default async function AdminOverviewPage() {
               </p>
             </div>
             <Link
-              href="/admin/users"
+              href={adminPath("/users")}
               className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 transition-colors hover:text-emerald-300"
             >
               View all
@@ -304,7 +305,7 @@ export default async function AdminOverviewPage() {
               {overview.recentUsers.map((user) => (
                 <Link
                   key={user.id}
-                  href={`/admin/users/${user.id}`}
+                  href={adminPath(`/users/${user.id}`)}
                   className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-white/[0.04]"
                 >
                   <Avatar name={user.name} email={user.email} size="sm" />
@@ -345,28 +346,28 @@ export default async function AdminOverviewPage() {
               icon={CalendarClock}
               label="Trials ending in 7 days"
               value={overview.trialsEndingSoon}
-              href="/admin/users?status=trialing"
+              href={adminPath("/users?status=trialing")}
               tone="amber"
             />
             <AttentionRow
               icon={AlertTriangle}
               label="Past due subscriptions"
               value={overview.pastDueUsers}
-              href="/admin/users?status=past_due"
+              href={adminPath("/users?status=past_due")}
               tone="red"
             />
             <AttentionRow
               icon={Users}
               label="Canceled subscriptions"
               value={overview.canceledUsers}
-              href="/admin/users?status=canceled"
+              href={adminPath("/users?status=canceled")}
               tone="neutral"
             />
             <AttentionRow
               icon={Mail}
               label="Marketing opt-outs"
               value={overview.marketingOptOuts}
-              href="/admin/users"
+              href={adminPath("/users")}
               tone="neutral"
             />
           </div>

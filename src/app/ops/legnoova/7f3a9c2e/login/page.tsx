@@ -10,6 +10,7 @@ import {
   Loader2,
   ShieldCheck,
 } from "lucide-react";
+import { ADMIN_BASE_PATH } from "@/lib/admin/paths";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      router.push("/admin");
+      router.push(ADMIN_BASE_PATH);
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");

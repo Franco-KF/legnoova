@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw } from "lucide-react";
+import { adminPath } from "@/lib/admin/paths";
 
 export default function AdminError({
   error,
@@ -43,7 +44,7 @@ export default function AdminError({
             Try again
           </button>
           <Link
-            href="/admin"
+            href={adminPath()}
             className="inline-flex h-9 items-center rounded-xl border border-white/[0.12] px-4 text-xs text-muted-foreground transition-colors hover:bg-white/[0.04] hover:text-foreground"
           >
             Open overview

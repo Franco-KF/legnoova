@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { adminPath } from "@/lib/admin/paths";
 
 const selectClass =
   "h-10 w-full rounded-xl border border-white/[0.12] bg-white/[0.03] px-3 text-sm text-foreground outline-none transition-colors focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/15 disabled:opacity-50";
@@ -101,7 +102,7 @@ export function UserActions({
         throw new Error(data.error || "Could not delete this user.");
       }
       toast.success("User deleted");
-      router.push("/admin/users");
+      router.push(adminPath("/users"));
       router.refresh();
     } catch (err) {
       const message =

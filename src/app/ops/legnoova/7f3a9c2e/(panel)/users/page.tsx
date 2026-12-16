@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { getAdminUsers } from "@/lib/admin/data";
+import { adminPath } from "@/lib/admin/paths";
 import {
   PLAN_FILTERS,
   STATUS_FILTERS,
@@ -64,7 +65,7 @@ export default async function AdminUsersPage({
     if (status) params.set("status", status);
     if (target > 1) params.set("page", String(target));
     const suffix = params.toString();
-    return `/admin/users${suffix ? `?${suffix}` : ""}`;
+    return `${adminPath("/users")}${suffix ? `?${suffix}` : ""}`;
   }
 
   function clearHref(remove: "q" | "plan" | "status") {
@@ -73,7 +74,7 @@ export default async function AdminUsersPage({
     if (plan && remove !== "plan") params.set("plan", plan);
     if (status && remove !== "status") params.set("status", status);
     const suffix = params.toString();
-    return `/admin/users${suffix ? `?${suffix}` : ""}`;
+    return `${adminPath("/users")}${suffix ? `?${suffix}` : ""}`;
   }
 
   const from =
@@ -95,7 +96,7 @@ export default async function AdminUsersPage({
           </p>
         </div>
         <Link
-          href="/admin/emails"
+          href={adminPath("/emails")}
           className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-400"
         >
           <Mail className="h-4 w-4" />
@@ -104,7 +105,7 @@ export default async function AdminUsersPage({
       </header>
 
       <form
-        action="/admin/users"
+        action={adminPath("/users")}
         method="get"
         className="mb-5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4"
       >
@@ -180,7 +181,7 @@ export default async function AdminUsersPage({
             </button>
             {filtered && (
               <Link
-                href="/admin/users"
+                href={adminPath("/users")}
                 className="inline-flex h-10 items-center rounded-xl border border-white/[0.12] px-3 text-sm text-muted-foreground transition-colors hover:bg-white/[0.04] hover:text-foreground"
               >
                 Reset
@@ -223,7 +224,7 @@ export default async function AdminUsersPage({
             </Link>
           )}
           <Link
-            href="/admin/users"
+            href={adminPath("/users")}
             className="text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
             Clear all
@@ -267,7 +268,7 @@ export default async function AdminUsersPage({
                   >
                     <td className="px-5 py-3">
                       <Link
-                        href={`/admin/users/${user.id}`}
+                        href={adminPath(`/users/${user.id}`)}
                         className="flex items-center gap-3"
                       >
                         <Avatar
@@ -310,7 +311,7 @@ export default async function AdminUsersPage({
                     </td>
                     <td className="px-5 py-3 text-right">
                       <Link
-                        href={`/admin/users/${user.id}`}
+                        href={adminPath(`/users/${user.id}`)}
                         aria-label={`Open ${user.email}`}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] text-muted-foreground transition-colors hover:border-emerald-500/40 hover:text-emerald-300"
                       >

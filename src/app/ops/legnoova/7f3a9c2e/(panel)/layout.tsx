@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { adminEmail, isAdmin } from "@/lib/admin/auth";
+import { ADMIN_LOGIN_PATH, adminPath } from "@/lib/admin/paths";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { AdminCommand } from "@/components/admin/admin-command";
 import { AdminTopbar } from "@/components/admin/admin-topbar";
@@ -14,7 +15,7 @@ export default async function AdminPanelLayout({
   children: React.ReactNode;
 }) {
   if (!(await isAdmin())) {
-    redirect("/admin/login");
+    redirect(ADMIN_LOGIN_PATH);
   }
 
   const email = adminEmail();
@@ -35,7 +36,7 @@ export default async function AdminPanelLayout({
           />
 
           <Link
-            href="/admin"
+            href={adminPath()}
             className="relative flex items-center gap-3 rounded-2xl px-2 pb-5 pt-1"
           >
             <span className="flex h-11 w-11 items-end justify-center gap-[3px] rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 pb-2.5 pt-2 shadow-[0_0_30px_-12px_rgba(52,211,153,0.6)]">
@@ -92,7 +93,7 @@ export default async function AdminPanelLayout({
       <div className="min-w-0 flex-1">
         <div className="mb-3 lg:hidden">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <Link href="/admin" className="flex items-center gap-2.5">
+            <Link href={adminPath()} className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-end justify-center gap-[2px] rounded-xl border border-emerald-400/25 bg-emerald-400/[0.08] px-2 pb-2 pt-1.5">
                 <span className="h-1.5 w-[3px] rounded-full bg-emerald-400/60" />
                 <span className="h-2.5 w-[3px] rounded-full bg-teal-300/80" />

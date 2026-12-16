@@ -5,6 +5,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { adminPath } from "@/lib/admin/paths";
 
 export type AdminNavGroup = "Workspace" | "Revenue" | "Growth";
 
@@ -25,7 +26,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   {
-    href: "/admin",
+    href: adminPath(),
     label: "Overview",
     description: "Revenue, signups and account health",
     icon: LayoutDashboard,
@@ -33,21 +34,21 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     exact: true,
   },
   {
-    href: "/admin/users",
+    href: adminPath("/users"),
     label: "Users",
     description: "Search, review and manage customers",
     icon: Users,
     group: "Workspace",
   },
   {
-    href: "/admin/payments",
+    href: adminPath("/payments"),
     label: "Billing",
     description: "Subscriptions, payments and saved methods",
     icon: CreditCard,
     group: "Revenue",
   },
   {
-    href: "/admin/emails",
+    href: adminPath("/emails"),
     label: "Email center",
     description: "Campaigns and lifecycle messages",
     icon: Mail,

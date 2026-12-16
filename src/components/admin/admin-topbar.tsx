@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronsRight, Search } from "lucide-react";
+import { adminPath } from "@/lib/admin/paths";
 import { ADMIN_NAV_ITEMS, isAdminNavItemActive } from "./nav-config";
 
 export function AdminTopbar() {
   const pathname = usePathname();
+  const usersPath = adminPath("/users");
   const item = ADMIN_NAV_ITEMS.find((entry) =>
     isAdminNavItemActive(entry, pathname)
   );
   const subpage =
-    pathname.startsWith("/admin/users/") &&
-    pathname !== "/admin/users"
+    pathname.startsWith(`${usersPath}/`) && pathname !== usersPath
       ? "Profile"
       : null;
 
